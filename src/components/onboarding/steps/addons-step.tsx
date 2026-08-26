@@ -4,6 +4,7 @@ import { Globe, LayoutDashboard, Megaphone, type LucideIcon } from "lucide-react
 import { Switch } from "@/components/ui/switch";
 import { StepFrame } from "@/components/onboarding/step-frame";
 import { useOnboarding } from "@/lib/onboarding-store";
+import { stepLabel } from "@/lib/wizard";
 import { ADDONS } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
@@ -24,12 +25,11 @@ export function AddonsStep({
 
   return (
     <StepFrame
-      eyebrow="Step 4 of 4"
+      eyebrow={stepLabel("addons")}
       title="What else would you like help with?"
       helper="Your website is included. Add anything else that would make your life easier."
       onBack={onBack}
       onNext={onNext}
-      nextLabel="Create my plan"
       nextDisabled={profile.addons.length === 0}
       footnote={
         profile.addons.length === 0

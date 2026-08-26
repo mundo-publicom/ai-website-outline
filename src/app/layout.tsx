@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { MotionProvider } from "@/components/common/motion-provider";
+import { ThemeProvider } from "@/components/common/theme-provider";
 import { OnboardingProvider } from "@/lib/onboarding-store";
 import "./globals.css";
 
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
       style={
@@ -43,10 +45,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       }
     >
       <body className="flex min-h-full flex-col">
-        <MotionProvider>
-          <OnboardingProvider>{children}</OnboardingProvider>
-        </MotionProvider>
-        <Toaster position="top-center" />
+        <ThemeProvider>
+          <MotionProvider>
+            <OnboardingProvider>{children}</OnboardingProvider>
+          </MotionProvider>
+          <Toaster position="top-center" />
+        </ThemeProvider>
       </body>
     </html>
   );

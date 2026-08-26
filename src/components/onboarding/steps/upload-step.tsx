@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { StepFrame } from "@/components/onboarding/step-frame";
 import { EASE_OUT } from "@/components/common/motion";
 import { useOnboarding } from "@/lib/onboarding-store";
+import { stepLabel } from "@/lib/wizard";
 import {
   ACCEPTED_FILE_TYPES,
   MAX_FILE_SIZE,
@@ -89,7 +90,7 @@ export function UploadStep({
 
   return (
     <StepFrame
-      eyebrow="Step 2 of 4"
+      eyebrow={stepLabel("source-detail")}
       title="Upload whatever you already have"
       helper="A menu, a price list, a brochure, photos of your work — anything. We'll read it for you."
       onBack={onBack}

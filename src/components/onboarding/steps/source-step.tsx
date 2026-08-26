@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { SelectCard } from "@/components/common/select-card";
 import { StepFrame } from "@/components/onboarding/step-frame";
 import { useOnboarding } from "@/lib/onboarding-store";
+import { stepLabel } from "@/lib/wizard";
 import type { InfoSource } from "@/lib/types";
 
 const OPTIONS: {
@@ -53,7 +54,7 @@ export function SourceStep({
 
   return (
     <StepFrame
-      eyebrow="Step 2 of 4"
+      eyebrow={stepLabel("source")}
       title="Do you have anything we can look at?"
       helper="Anything you already have makes your plan sharper. If you don't, that's completely fine."
       onBack={onBack}

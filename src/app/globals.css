@@ -88,6 +88,9 @@
   --sidebar-accent-foreground: oklch(0.36 0.06 165);
   --sidebar-border: oklch(0.9 0.008 85);
   --sidebar-ring: oklch(0.44 0.077 165);
+  /* Canvas dots are painted in JS, so the colour is an rgb triple. */
+  --dot-rgb: 47 106 91;
+  --shine: rgba(255, 255, 255, 0.55);
 }
 
 .dark {
@@ -123,6 +126,8 @@
   --sidebar-accent-foreground: oklch(0.86 0.09 165);
   --sidebar-border: oklch(1 0 0 / 11%);
   --sidebar-ring: oklch(0.76 0.11 165);
+  --dot-rgb: 111 211 180;
+  --shine: rgba(255, 255, 255, 0.28);
 }
 
 @layer base {
@@ -144,10 +149,32 @@
     @apply font-heading;
     letter-spacing: -0.022em;
   }
+
+  /*
+    Tailwind v4's preflight leaves buttons on the default arrow cursor, unlike
+    v3. Anything the merchant can actually act on should say so under the
+    pointer — done once here rather than as a class every control has to
+    remember. Disabled controls are excluded so they keep reading as inert,
+    and an explicit `cursor-*` utility still wins over this.
+  */
+  button:not(:disabled):not([aria-disabled="true"]),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="checkbox"]:not([aria-disabled="true"]),
+  [role="radio"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]),
+  a[href],
+  summary {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: default;
+  }
 }
 
 @layer utilities {
-  /* Faint dotted ground used behind the hero and the plan dashboard. */
+  /* Faint dotted ground, used behind the hero. */
   .bg-dotted {
     background-image: radial-gradient(
       var(--border) 1px,
@@ -161,10 +188,43 @@
   .text-pretty {
     text-wrap: pretty;
   }
+
+  /* A slow highlight sweeping across a small piece of text. */
+  @keyframes shine {
+    0% {
+      background-position: 100%;
+    }
+    100% {
+      background-position: -100%;
+    }
+  }
+  .animate-shine {
+    background-size: 200% 100%;
+    animation: shine 5s linear infinite;
+  }
+}
+
+/*
+  intl-tel-input injects its own wrapper around the phone <input>. It defaults
+  to inline-block, which would collapse the field out of the form's full-width
+  layout, and its palette is hard-coded for a light background — both are
+  redirected at our own tokens so the field behaves in either theme.
+*/
+/* `div.iti` outranks the library's own `.iti`, which is loaded after this. */
+div.iti {
+  display: block;
+  width: 100%;
+  --iti-border-color: var(--border);
+  --iti-country-selector-bg: var(--popover);
+  --iti-icon-color: var(--muted-foreground);
+  --iti-hover-color: var(--muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .animate-shine {
+    animation: none;
   }
 }

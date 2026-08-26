@@ -1,10 +1,10 @@
-import { MessageSquareText, Sparkles, Rocket } from "lucide-react";
+import { MessageSquareText, PhoneCall, Sparkles } from "lucide-react";
 
 const STEPS = [
   {
     icon: MessageSquareText,
     title: "Tell us about your business",
-    body: "Your name, what you do, and where you are. Four short questions — nothing technical.",
+    body: "Your name, what you do, and where you are. A few short questions — nothing technical.",
   },
   {
     icon: Sparkles,
@@ -12,9 +12,9 @@ const STEPS = [
     body: "We look at your business type, anything you already have online, and what you want to achieve.",
   },
   {
-    icon: Rocket,
-    title: "Get your website plan",
-    body: "Your pages, your homepage layout, the features that make sense, and how to get found locally.",
+    icon: PhoneCall,
+    title: "We get back to you",
+    body: "Leave us your name, email and phone. A person reviews it and comes back to you with the way forward.",
   },
 ];
 

@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { StepFrame } from "@/components/onboarding/step-frame";
 import { EASE_OUT } from "@/components/common/motion";
 import { useOnboarding } from "@/lib/onboarding-store";
+import { stepLabel } from "@/lib/wizard";
 import { analyzeWebsite, domainOf, isPlausibleUrl, normalizeUrl } from "@/lib/ingest";
 
 type Status = "idle" | "scanning" | "done" | "error";
@@ -41,7 +42,7 @@ export function WebsiteStep({
 
   return (
     <StepFrame
-      eyebrow="Step 2 of 4"
+      eyebrow={stepLabel("source-detail")}
       title="What's your website address?"
       helper="We'll take a look and pull out anything useful. You won't have to retype it."
       onBack={onBack}

@@ -13,6 +13,7 @@ import { WebsiteStep } from "@/components/onboarding/steps/website-step";
 import { UploadStep } from "@/components/onboarding/steps/upload-step";
 import { GoalsStep } from "@/components/onboarding/steps/goals-step";
 import { AddonsStep } from "@/components/onboarding/steps/addons-step";
+import { ContactStep } from "@/components/onboarding/steps/contact-step";
 import { useOnboarding } from "@/lib/onboarding-store";
 import {
   type Phase,
@@ -23,25 +24,28 @@ import {
 } from "@/lib/wizard";
 
 /** Where a merchant lands when they click a completed phase in the rail. */
-const PHASE_ENTRY: Record<Exclude<Phase, "Plan">, StepId> = {
+const PHASE_ENTRY: Record<Phase, StepId> = {
   Business: "business",
   Information: "source",
   Goals: "goals",
+  Contact: "contact",
 };
 
 export function Wizard() {
   const router = useRouter();
-  const { profile, hydrated } = useOnboarding();
+  const { profile, hydrated, submit } = useOnboarding();
   const [step, setStep] = useState<StepId>("business");
 
   const goNext = useCallback(() => {
     const next = nextStep(step, profile);
-    if (next) {
-      setStep(next);
-      return;
-    }
-    router.push("/plan");
-  }, [step, profile, router]);
+    if (next) setStep(next);
+  }, [step, profile]);
+
+  /** The end of the flow: stamp the hand-off, then show the confirmation. */
+  const finish = useCallback(() => {
+    submit();
+    router.push("/thank-you");
+  }, [submit, router]);
 
   const goBack = useCallback(() => {
     const previous = previousStep(step, profile);
@@ -54,9 +58,9 @@ export function Wizard() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [step]);
 
-  // Prefetch the results route so the processing screen feels instant.
+  // Prefetch the confirmation so the hand-off lands immediately.
   useEffect(() => {
-    router.prefetch("/plan");
+    router.prefetch("/thank-you");
   }, [router]);
 
   return (
@@ -72,9 +76,7 @@ export function Wizard() {
           <div className="pb-3.5">
             <ProgressRail
               current={phaseOf(step)}
-              onJump={(phase) => {
-                if (phase !== "Plan") setStep(PHASE_ENTRY[phase]);
-              }}
+              onJump={(phase) => setStep(PHASE_ENTRY[phase])}
             />
           </div>
         </div>
@@ -100,6 +102,9 @@ export function Wizard() {
             ) : null}
             {step === "addons" ? (
               <AddonsStep key="addons" onNext={goNext} onBack={goBack} />
+            ) : null}
+            {step === "contact" ? (
+              <ContactStep key="contact" onSubmit={finish} onBack={goBack} />
             ) : null}
           </AnimatePresence>
         ) : (

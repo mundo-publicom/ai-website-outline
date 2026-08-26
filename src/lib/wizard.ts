@@ -1,4 +1,5 @@
 import type { MerchantProfile } from "@/lib/types";
+import { isValidUsPhone } from "@/lib/phone";
 
 /**
  * The wizard is a flat list of screens grouped into four visible phases.
@@ -11,11 +12,12 @@ export const STEP_IDS = [
   "source-detail",
   "goals",
   "addons",
+  "contact",
 ] as const;
 
 export type StepId = (typeof STEP_IDS)[number];
 
-export const PHASES = ["Business", "Information", "Goals", "Plan"] as const;
+export const PHASES = ["Business", "Information", "Goals", "Contact"] as const;
 export type Phase = (typeof PHASES)[number];
 
 const STEP_PHASE: Record<StepId, Phase> = {
@@ -24,7 +26,28 @@ const STEP_PHASE: Record<StepId, Phase> = {
   "source-detail": "Information",
   goals: "Goals",
   addons: "Goals",
+  contact: "Contact",
 };
+
+/**
+ * What the merchant is told, which is not the same as the screen count:
+ * picking a source and filling it in read as one step, and the source detail
+ * screen is skipped altogether when they start from scratch.
+ */
+export const TOTAL_STEPS = 5;
+
+const STEP_NUMBER: Record<StepId, number> = {
+  business: 1,
+  source: 2,
+  "source-detail": 2,
+  goals: 3,
+  addons: 4,
+  contact: 5,
+};
+
+export function stepLabel(step: StepId): string {
+  return `Step ${STEP_NUMBER[step]} of ${TOTAL_STEPS}`;
+}
 
 export function phaseOf(step: StepId): Phase {
   return STEP_PHASE[step];
@@ -56,4 +79,23 @@ export function isBusinessStepValid(profile: MerchantProfile): boolean {
     profile.businessType.trim().length > 0 &&
     profile.description.trim().length > 9
   );
+}
+
+/** Forgiving: enough to catch a typo, not enough to argue about an address. */
+export function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
+}
+
+/** The field is pinned to the US, so the check can be a real NANP one. */
+export function isValidPhone(value: string): boolean {
+  return isValidUsPhone(value);
+}
+
+export function isValidFullName(value: string): boolean {
+  return value.trim().length > 1;
+}
+
+export function isContactStepValid(profile: MerchantProfile): boolean {
+  const { fullName, email, phone } = profile.contact;
+  return isValidFullName(fullName) && isValidEmail(email) && isValidPhone(phone);
 }

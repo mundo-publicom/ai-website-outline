@@ -10,6 +10,7 @@ import {
 import type {
   AddonId,
   BusinessGoalId,
+  ContactDetails,
   ExtractedSignal,
   InfoSource,
   MerchantProfile,
@@ -28,8 +29,9 @@ export const EMPTY_PROFILE: MerchantProfile = {
   files: [],
   extracted: [],
   goals: [],
-  goalsAutoRecommended: false,
   addons: ["website"],
+  contact: { fullName: "", email: "", phone: "" },
+  submittedAt: null,
 };
 
 export const SAMPLE_PROFILE: MerchantProfile = {
@@ -43,8 +45,9 @@ export const SAMPLE_PROFILE: MerchantProfile = {
   files: [],
   extracted: [],
   goals: [],
-  goalsAutoRecommended: false,
   addons: ["website"],
+  contact: { fullName: "", email: "", phone: "" },
+  submittedAt: null,
 };
 
 type Snapshot = {
@@ -70,8 +73,13 @@ const store = (() => {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) return EMPTY_PROFILE;
       const parsed = JSON.parse(raw) as Partial<MerchantProfile>;
-      // Merge over EMPTY_PROFILE so an older persisted shape can't break the app.
-      return { ...EMPTY_PROFILE, ...parsed };
+      // Merge over EMPTY_PROFILE so an older persisted shape can't break the
+      // app. `contact` is nested, so it needs a merge of its own.
+      return {
+        ...EMPTY_PROFILE,
+        ...parsed,
+        contact: { ...EMPTY_PROFILE.contact, ...parsed.contact },
+      };
     } catch {
       return EMPTY_PROFILE;
     }
@@ -124,6 +132,8 @@ type OnboardingContextValue = Snapshot & {
   addFiles: (files: UploadedFile[]) => void;
   removeFile: (id: string) => void;
   setExtracted: (signals: ExtractedSignal[]) => void;
+  setContact: (patch: Partial<ContactDetails>) => void;
+  submit: () => void;
   reset: () => void;
   loadSample: () => void;
 };
@@ -147,8 +157,6 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
       goals: prev.goals.includes(goal)
         ? prev.goals.filter((g) => g !== goal)
         : [...prev.goals, goal],
-      // Picking a specific goal cancels "recommend it for me".
-      goalsAutoRecommended: false,
     }));
   }, []);
 
@@ -182,6 +190,15 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
     store.set((prev) => ({ ...prev, extracted }));
   }, []);
 
+  const setContact = useCallback((patch: Partial<ContactDetails>) => {
+    store.set((prev) => ({ ...prev, contact: { ...prev.contact, ...patch } }));
+  }, []);
+
+  /** Stamps the hand-off. The confirmation screen keys off this. */
+  const submit = useCallback(() => {
+    store.set((prev) => ({ ...prev, submittedAt: new Date().toISOString() }));
+  }, []);
+
   const reset = useCallback(() => store.set(() => EMPTY_PROFILE), []);
   const loadSample = useCallback(() => store.set(() => SAMPLE_PROFILE), []);
 
@@ -196,6 +213,8 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
       addFiles,
       removeFile,
       setExtracted,
+      setContact,
+      submit,
       reset,
       loadSample,
     }),
@@ -209,6 +228,8 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
       addFiles,
       removeFile,
       setExtracted,
+      setContact,
+      submit,
       reset,
       loadSample,
     ],

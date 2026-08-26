@@ -1,10 +1,10 @@
 /**
  * Domain model for the merchant onboarding flow.
  *
- * Everything a merchant tells us collapses into a single `MerchantProfile`.
- * Everything we tell them back is a single `WebsitePlan`. Phase 2 replaces the
- * mock generator in `plan-engine.ts` with a real API call and nothing else in
- * the UI has to change.
+ * Everything a merchant tells us collapses into a single `MerchantProfile`:
+ * what the business is, what they want from a website, and — the point of the
+ * whole flow — how to reach them. The last step hands that over to us, so the
+ * only thing we tell them back is a confirmation.
  */
 
 export type InfoSource = "website" | "upload" | "scratch";
@@ -35,6 +35,13 @@ export type ExtractedSignal = {
   value: string;
 };
 
+/** How we get back to the merchant. All three are required to submit. */
+export type ContactDetails = {
+  fullName: string;
+  email: string;
+  phone: string;
+};
+
 export type MerchantProfile = {
   businessName: string;
   businessType: string;
@@ -46,47 +53,12 @@ export type MerchantProfile = {
   /** Populated by the simulated analysis of a URL or uploaded documents. */
   extracted: ExtractedSignal[];
   goals: BusinessGoalId[];
-  /** True when the merchant picked "I'm not sure, recommend it for me". */
-  goalsAutoRecommended: boolean;
   addons: AddonId[];
-};
-
-export type PlanPage = {
-  name: string;
-  purpose: string;
-  /** Marked when the page exists because of an explicit merchant goal. */
-  reason?: string;
-};
-
-export type PlanSection = {
-  name: string;
-  detail: string;
-};
-
-export type PlanFeature = {
-  name: string;
-  why: string;
-};
-
-export type GrowthSuggestion = {
-  title: string;
-  detail: string;
-  impact: "High" | "Medium" | "Quick win";
-};
-
-export type WebsitePlan = {
-  /** Short human summary of what we concluded the business is. */
-  positioning: string;
-  heroHeadline: string;
-  heroSubline: string;
-  pages: PlanPage[];
-  homepageSections: PlanSection[];
-  features: PlanFeature[];
-  growth: GrowthSuggestion[];
-  /** Only present when the merchant asked for the backend add-on. */
-  backendTools: string[];
-  /** Only present when the merchant asked for the marketing add-on. */
-  marketingPlan: string[];
-  estimatedPages: number;
-  toneOfVoice: string;
+  contact: ContactDetails;
+  /**
+   * ISO timestamp of the moment the merchant handed everything over. Set only
+   * by the final step — the confirmation screen uses it to tell a fresh
+   * visitor apart from someone who has actually submitted.
+   */
+  submittedAt: string | null;
 };
