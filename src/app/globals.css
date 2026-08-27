@@ -189,6 +189,23 @@
     text-wrap: pretty;
   }
 
+  /*
+    The hero's slide indicator: fills left-to-right over exactly as long as the
+    clip holds. `--hero-slide-ms` is set on the section from SLIDE_MS so the
+    rail and the crossfade can never drift apart.
+  */
+  @keyframes hero-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  .animate-hero-progress {
+    animation: hero-progress var(--hero-slide-ms, 7000ms) linear forwards;
+  }
+
   /* A slow highlight sweeping across a small piece of text. */
   @keyframes shine {
     0% {
@@ -226,5 +243,10 @@ div.iti {
   }
   .animate-shine {
     animation: none;
+  }
+  /* The slideshow stops auto-advancing, so the rail shows a filled bar. */
+  .animate-hero-progress {
+    animation: none;
+    transform: scaleX(1);
   }
 }

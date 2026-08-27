@@ -20,7 +20,10 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="border-y border-border/70 bg-canvas">
+    <section
+      id="how-it-works"
+      className="relative z-10 -mt-8 rounded-t-[2rem] border-b border-border/70 bg-canvas"
+    >
       <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
         <div className="max-w-xl">
           <h2 className="text-balance font-heading text-3xl font-semibold sm:text-4xl">

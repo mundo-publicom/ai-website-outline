@@ -8,7 +8,7 @@ import { ClosingCta } from "@/components/landing/closing-cta";
 export default function LandingPage() {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader overlay />
       <main className="flex-1">
         <Hero />
         <HowItWorks />
